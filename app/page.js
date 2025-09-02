@@ -1,103 +1,131 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import React, { useState, useEffect } from "react";
+
+export default function TicTacToePage() {
+  const emptyBoard = Array(9).fill(null);
+  const [board, setBoard] = useState(emptyBoard);
+  const [xIsNext, setXIsNext] = useState(true);
+  const [winner, setWinner] = useState(null);
+  const [message, setMessage] = useState("Your move — X");
+
+  useEffect(() => {
+    const w = calculateWinner(board);
+    if (w) {
+      setWinner(w);
+      setMessage(w === "Draw" ? "Draw" : `${w} wins`);
+    } else {
+      setMessage(`Your move — ${xIsNext ? "X" : "O"}`);
+    }
+  }, [board, xIsNext]);
+
+  function handleClick(i) {
+    if (board[i] || winner) return;
+    const newBoard = board.slice();
+    newBoard[i] = xIsNext ? "X" : "O";
+    setBoard(newBoard);
+    setXIsNext(!xIsNext);
+  }
+
+  function reset() {
+    setBoard(emptyBoard);
+    setXIsNext(true);
+    setWinner(null);
+    setMessage("Your move — X");
+  }
+
+  function renderSquare(i) {
+    return (
+      <button
+        onClick={() => handleClick(i)}
+        className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center text-3xl sm:text-4xl font-semibold rounded-lg shadow-sm transform transition-all duration-150 hover:scale-105 focus:outline-none 
+          ${board[i] === "X" ? "text-indigo-600" : board[i] === "O" ? "text-rose-600" : "text-gray-700"}`}
+        aria-label={`square-${i}`}
+      >
+        {board[i]}
+      </button>
+    );
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="min-h-screen bg-gradient-to-b from-blue-200 to-emerald-100 flex items-center justify-center p-6">
+      <section className="w-full max-w-md">
+        <div className="bg-white/80 backdrop-blur-md border border-gray-100 rounded-2xl p-6 shadow-lg relative">
+          <header className="flex items-center justify-between mb-4">
+            <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-gray-800">Tic • Tac • Toe</h1>
+          </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-sm text-gray-600">{message}</div>
+            <div className="flex gap-2">
+              <button
+                onClick={reset}
+                className="px-3 py-1 text-sm rounded-md bg-gray-100 hover:bg-gray-200 border border-gray-200 shadow-sm"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 justify-center mb-4">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div key={i} className="flex items-center justify-center">
+                {renderSquare(i)}
+              </div>
+            ))}
+          </div>
+
+          <footer className="text-xs text-gray-400 text-center">
+            Tip: try to make a line of three — horizontally, vertically or diagonally.
+          </footer>
+
+          {winner && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl">
+              <div className="bg-white rounded-xl shadow-xl p-6 text-center max-w-sm">
+                <h2 className="text-lg font-semibold mb-2">
+                  {winner === "Draw" ? "It's a Draw!" : `${winner} Wins!`}
+                </h2>
+                <button
+                  onClick={reset}
+                  className="mt-3 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md shadow hover:bg-indigo-700"
+                >
+                  Play Again
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        {/* <div className="mt-5 text-center text-sm text-gray-500">
+          <div className="inline-block px-3 py-2 bg-white rounded-lg shadow-sm border border-gray-100">
+            <strong>Design</strong>
+            <span className="block text-xs text-gray-400">clean · minimal · distinct colors</span>
+          </div>
+        </div> */}
+      </section>
+    </main>
   );
+}
+
+// ---------- helpers ----------
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  // draw check
+  if (squares.every(Boolean)) return "Draw";
+  return null;
 }
